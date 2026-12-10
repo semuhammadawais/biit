@@ -5,18 +5,15 @@ on:
   push:
     branches:
       - main
-     workflow_dispatch:
+  workflow_dispatch:
 
 jobs:
   Build-App:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v5
-
-      - name: Build the Docker Image
-        run: |
-          docker build . --tag ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.us-east-1.amazonaws.com/my-portfolio:${{ github.sha }}
+      - name: Checkout repository
+        uses: actions/checkout@v5
 
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v2
@@ -25,10 +22,14 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: us-east-1
 
-      - name: Login to Amazon Elastic Container Registry
+      - name: Login to Amazon ECR
         id: login-ecr
         uses: aws-actions/amazon-ecr-login@v1
 
+      - name: Build the Docker Image
+        run: |
+          docker build . --tag 064858497156.dkr.ecr.us-east-1.amazonaws.com/my-portfolio:${{ github.sha }}
+
       - name: Push the Image to AWS ECR
         run: |
-          docker push ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.us-east-1.amazonaws.com/my-portfolio:${{ github.sha }}
+          docker push 064858497156.dkr.ecr.us-east-1.amazonaws.com/my-portfolio:${{ github.sha }}
