@@ -33,3 +33,26 @@ jobs:
       - name: Push the Image to AWS ECR
         run: |
           docker push 064858497156.dkr.ecr.us-east-1.amazonaws.com/my-portfolio:${{ github.sha }}
+
+      - name: Download current ECS task definition
+        run: |
+          aws ecs describe-task-definition \
+            --task-definition node-app-task \
+            --query taskDefinition \
+            --output json > task-definition.json
+
+      - name: Render ECS task definition
+        id: task-def
+        uses: aws-actions/amazon-ecs-render-task-definition@v1
+        with:
+          task-definition: task-definition.json
+          container-name: node-app-container
+          image: 064858497156.dkr.ecr.us-east-1.amazonaws.com/my-portfolio:${{ github.sha }}
+
+      - name: Deploy to Amazon ECS
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: ${{ steps.task-def.outputs.task-definition }}
+          service: node-app-task-service-vkmlt00p
+          cluster: node-app-cluster
+          wait-for-service-stability: true
