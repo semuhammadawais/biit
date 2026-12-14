@@ -53,6 +53,6 @@ jobs:
         uses: aws-actions/amazon-ecs-deploy-task-definition@v2
         with:
           task-definition: ${{ steps.task-def.outputs.task-definition }}
-          service: node-app-task-service-vkmlt00p
+          service: node-app-task-service-v955tljk
           cluster: node-app-cluster
           wait-for-service-stability: true
